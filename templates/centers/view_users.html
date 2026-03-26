@@ -1,0 +1,73 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}View Users - CNMD{% endblock %}
+
+{% block nav_title %}
+View Users
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-bottom: 10px;">View Users{% if center %} - {{ center.name }}{% endif %}</h1>
+    <p style="color: #666; margin-bottom: 30px;">
+        View users who have appointments at your center. (Read-only access)
+    </p>
+
+    {% if user_data %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr style="background-color: #f8f9fa; text-align: left;">
+                    <th style="padding: 15px; border-bottom: 2px solid #dee2e6; font-weight: 600;">Username</th>
+                    <th style="padding: 15px; border-bottom: 2px solid #dee2e6; font-weight: 600;">Email</th>
+                    <th style="padding: 15px; border-bottom: 2px solid #dee2e6; font-weight: 600;">Role</th>
+                    <th style="padding: 15px; border-bottom: 2px solid #dee2e6; font-weight: 600;">Assigned Center</th>
+                    <th style="padding: 15px; border-bottom: 2px solid #dee2e6; font-weight: 600;">Total Appointments</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in user_data %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 15px;">
+                        <strong>{{ data.user.username }}</strong>
+                    </td>
+                    <td style="padding: 15px;">
+                        {{ data.user.email|default:"No email" }}
+                    </td>
+                    <td style="padding: 15px;">
+                        <span style="padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: 500;
+                            {% if data.role == 'Admin' %}background-color: #d1ecf1; color: #0c5460;
+                            {% elif data.role == 'Center Staff' %}background-color: #d4edda; color: #155724;
+                            {% else %}background-color: #fff3cd; color: #856404;{% endif %}">
+                            {{ data.role }}
+                        </span>
+                    </td>
+                    <td style="padding: 15px;">
+                        {% if data.assigned_center != "Not Assigned" %}
+                            <span style="color: #667eea; font-weight: 500;">{{ data.assigned_center }}</span>
+                        {% else %}
+                            <span style="color: #999;">{{ data.assigned_center }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 15px;">
+                        <span style="background-color: #e7f3ff; color: #0066cc; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 500;">
+                            {{ data.total_appointments }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; background-color: #f8f9fa; border-radius: 8px;">
+        <p style="color: #666; font-size: 16px; margin: 0;">No users found with appointments at your center.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'staff_dashboard' %}" class="btn">← Back to Dashboard</a>
+</div>
+{% endblock %}
+

@@ -1,0 +1,161 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Appointments - CNMD{% endblock %}
+
+{% block nav_title %}
+Appointments Management
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Appointments</h1>
+        <a href="{% if staff_profile.role == 'ADMIN' %}{% url 'admin_dashboard' %}{% elif staff_profile.role == 'CENTER_STAFF' %}{% url 'staff_dashboard' %}{% else %}{% url 'user_dashboard' %}{% endif %}" class="btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert" style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Filter Section -->
+    <div style="background-color: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+        <form method="get" style="display: flex; gap: 10px; align-items: end;">
+            <div style="flex: 1;">
+                <label for="status" style="display: block; margin-bottom: 5px; font-weight: 500; color: #333;">
+                    Filter by Status
+                </label>
+                <select name="status" id="status" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING" {% if request.GET.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="APPROVED" {% if request.GET.status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                    <option value="COMPLETED" {% if request.GET.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                    <option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <button type="submit" class="btn" style="padding: 8px 20px;">Filter</button>
+            <a href="{% url 'appointments_list' %}" class="btn" style="padding: 8px 20px;">Clear</a>
+        </form>
+    </div>
+
+    {% if appointments %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 12px; text-align: left;">User</th>
+                    <th style="padding: 12px; text-align: left;">Center</th>
+                    <th style="padding: 12px; text-align: left;">Date & Time</th>
+                    <th style="padding: 12px; text-align: left;">Status</th>
+                    {% if can_manage %}
+                        <th style="padding: 12px; text-align: left;">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for appointment in appointments %}
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 12px;">
+                            <strong>{{ appointment.user.username }}</strong>
+                            {% if appointment.user.email %}
+                                <br><small style="color: #666;">{{ appointment.user.email }}</small>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px;">
+                            {{ appointment.center.name }}
+                            <br><small style="color: #666;">{{ appointment.center.get_state_display }}</small>
+                        </td>
+                        <td style="padding: 12px;">
+                            {{ appointment.appointment_date|date:"M d, Y" }}
+                            <br><small style="color: #666;">{{ appointment.appointment_date|time:"g:i A" }}</small>
+                        </td>
+                        <td style="padding: 12px;">
+                            <span style="padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;
+                                {% if appointment.status == 'PENDING' %}background-color: #ffc107; color: #856404;
+                                {% elif appointment.status == 'APPROVED' %}background-color: #28a745; color: white;
+                                {% elif appointment.status == 'COMPLETED' %}background-color: #007bff; color: white;
+                                {% else %}background-color: #dc3545; color: white;{% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                            {% if appointment.notes %}
+                                <br><small style="color: #666; font-style: italic;">{{ appointment.notes|truncatewords:10 }}</small>
+                            {% endif %}
+                        </td>
+                        {% if can_manage %}
+                            <td style="padding: 12px;">
+                                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                    {% if appointment.status == 'PENDING' %}
+                                        <a href="{% url 'approve_appointment' appointment.id %}" class="btn" style="padding: 6px 12px; font-size: 14px; background-color: #28a745; color: white;">
+                                            ✓ Approve
+                                        </a>
+                                    {% endif %}
+                                    {% if appointment.status == 'APPROVED' %}
+                                        <a href="{% url 'complete_appointment' appointment.id %}" class="btn" style="padding: 6px 12px; font-size: 14px; background-color: #007bff; color: white;">
+                                            ✓ Complete
+                                        </a>
+                                    {% endif %}
+                                    {% if appointment.status not in 'COMPLETED,CANCELLED' %}
+                                        <a href="{% url 'admin_cancel_appointment' appointment.id %}" class="btn" style="padding: 6px 12px; font-size: 14px; background-color: #dc3545; color: white;" onclick="return confirm('Are you sure you want to cancel this appointment?');">
+                                            ✕ Cancel
+                                        </a>
+                                    {% endif %}
+                                    {% if appointment.status in 'COMPLETED,CANCELLED' %}
+                                        <span style="color: #999; font-size: 14px;">No actions</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 4px;">
+            <p style="color: #666; margin: 0;">
+                <strong>Total Appointments:</strong> {{ appointments.count }}
+            </p>
+        </div>
+    {% else %}
+        <p style="text-align: center; color: #666; margin-top: 30px; padding: 40px;">
+            No appointments found.
+            {% if request.GET.status %}
+                <br><a href="{% url 'appointments_list' %}" style="color: #667eea;">Clear filters</a> to see all appointments.
+            {% endif %}
+        </p>
+    {% endif %}
+
+    {% if can_manage %}
+    <div style="margin-top: 30px; padding: 15px; background-color: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 4px;">
+        <h3 style="color: #1976D2; margin-bottom: 10px;">
+            <i>ℹ️</i> Appointment Management
+        </h3>
+        <ul style="color: #1565C0; margin-left: 20px; margin-bottom: 0;">
+            <li><strong>Pending:</strong> New appointments waiting for approval</li>
+            <li><strong>Approved:</strong> Appointments confirmed and scheduled</li>
+            <li><strong>Completed:</strong> Appointments that have been attended</li>
+            <li><strong>Cancelled:</strong> Appointments cancelled by the user</li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    table {
+        border: 1px solid #ddd;
+    }
+    
+    tr:hover {
+        background: #f5f5f5;
+    }
+    
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+

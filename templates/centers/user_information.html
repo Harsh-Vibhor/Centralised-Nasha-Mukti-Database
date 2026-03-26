@@ -1,0 +1,174 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}My Information - CNMD{% endblock %}
+
+{% block nav_title %}
+My Information
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>My Information</h1>
+        <a href="{% url 'user_dashboard' %}" class="btn">Back to Dashboard</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert" style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- User Profile Section -->
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 25px;">
+        <h2 style="color: white; margin-bottom: 15px;">Profile Information</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+            <div>
+                <p style="color: rgba(255, 255, 255, 0.9); margin-bottom: 5px; font-size: 14px;">Username</p>
+                <p style="font-size: 18px; font-weight: 600; margin: 0; color: white;">{{ user.username }}</p>
+            </div>
+            <div>
+                <p style="color: rgba(255, 255, 255, 0.9); margin-bottom: 5px; font-size: 14px;">Email</p>
+                <p style="font-size: 18px; font-weight: 600; margin: 0; color: white;">{{ user.email|default:"Not provided" }}</p>
+            </div>
+            <div>
+                <p style="color: rgba(255, 255, 255, 0.9); margin-bottom: 5px; font-size: 14px;">Phone</p>
+                <p style="font-size: 18px; font-weight: 600; margin: 0; color: white;">{{ staff_profile.phone|default:"Not provided" }}</p>
+            </div>
+            <div>
+                <p style="color: rgba(255, 255, 255, 0.9); margin-bottom: 5px; font-size: 14px;">Role</p>
+                <p style="font-size: 18px; font-weight: 600; margin: 0; color: white;">{{ staff_profile.get_role_display }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="card-grid" style="margin-bottom: 25px;">
+        <div class="card" style="text-align: center; background-color: #e7f3ff; border-left: 4px solid #2196F3;">
+            <h3 style="color: #1976D2; font-size: 32px; margin-bottom: 5px;">{{ upcoming_appointments.count }}</h3>
+            <p style="color: #1565C0; margin: 0;">Upcoming Appointments</p>
+        </div>
+        <div class="card" style="text-align: center; background-color: #d4edda; border-left: 4px solid #28a745;">
+            <h3 style="color: #155724; font-size: 32px; margin-bottom: 5px;">{{ total_completed }}</h3>
+            <p style="color: #155724; margin: 0;">Completed Appointments</p>
+        </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="card" style="margin-bottom: 25px;">
+        <h2 style="margin-bottom: 15px;">Upcoming Appointments</h2>
+        
+        {% if upcoming_appointments %}
+            <div style="display: grid; gap: 15px;">
+                {% for appointment in upcoming_appointments %}
+                    <div style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; background-color: #f8f9fa;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <div>
+                                <h3 style="color: #667eea; margin-bottom: 5px;">{{ appointment.center.name }}</h3>
+                                <p style="color: #666; margin: 0; font-size: 14px;">
+                                    <strong>Date:</strong> {{ appointment.appointment_date|date:"F d, Y" }} at {{ appointment.appointment_date|time:"g:i A" }}
+                                </p>
+                            </div>
+                            <span style="padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;
+                                {% if appointment.status == 'PENDING' %}background-color: #ffc107; color: #856404;
+                                {% elif appointment.status == 'APPROVED' %}background-color: #28a745; color: white;
+                                {% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </div>
+                        <p style="color: #666; margin-bottom: 10px; font-size: 14px;">
+                            <strong>Location:</strong> {{ appointment.center.address }}, {{ appointment.center.get_state_display }}
+                        </p>
+                        <p style="color: #666; margin-bottom: 10px; font-size: 14px;">
+                            <strong>Contact:</strong> {{ appointment.center.contact_number }}
+                        </p>
+                        {% if appointment.notes %}
+                            <p style="color: #666; margin-bottom: 10px; font-size: 14px;">
+                                <strong>Notes:</strong> {{ appointment.notes }}
+                            </p>
+                        {% endif %}
+                        {% if appointment.status != 'CANCELLED' %}
+                            <div style="margin-top: 15px;">
+                                <a href="{% url 'cancel_appointment' appointment.id %}" class="btn" style="background-color: #dc3545; color: white; padding: 8px 16px; font-size: 14px;">
+                                    Cancel Appointment
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="text-align: center; color: #666; padding: 30px;">
+                No upcoming appointments. <a href="{% url 'make_appointment' %}" style="color: #667eea;">Schedule one now</a>
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- Past Appointments -->
+    {% if past_appointments %}
+    <div class="card" style="margin-bottom: 25px;">
+        <h2 style="margin-bottom: 15px;">Recent Completed Appointments</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f8f9fa; text-align: left;">
+                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Center</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Date</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appointment in past_appointments %}
+                    <tr style="border-bottom: 1px solid #dee2e6;">
+                        <td style="padding: 12px;">{{ appointment.center.name }}</td>
+                        <td style="padding: 12px;">{{ appointment.appointment_date|date:"M d, Y g:i A" }}</td>
+                        <td style="padding: 12px;">
+                            <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; background-color: #d1ecf1; color: #0c5460;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Cancelled Appointments -->
+    {% if cancelled_appointments %}
+    <div class="card">
+        <h2 style="margin-bottom: 15px;">Recently Cancelled Appointments</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f8f9fa; text-align: left;">
+                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Center</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Date</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appointment in cancelled_appointments %}
+                    <tr style="border-bottom: 1px solid #dee2e6;">
+                        <td style="padding: 12px;">{{ appointment.center.name }}</td>
+                        <td style="padding: 12px;">{{ appointment.appointment_date|date:"M d, Y g:i A" }}</td>
+                        <td style="padding: 12px;">
+                            <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; background-color: #f8d7da; color: #721c24;">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    tr:hover {
+        background-color: #f5f5f5;
+    }
+</style>
+{% endblock %}
+

@@ -1,0 +1,132 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Make Appointment - CNMD{% endblock %}
+
+{% block nav_title %}
+Make Appointment
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <h1 style="margin-bottom: 20px;">Schedule an Appointment</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert" style="{% if 'success' in message.tags %}background: #d4edda; color: #155724; border: 1px solid #c3e6cb;{% else %}background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;{% endif %} padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <p style="color: #666; margin-bottom: 25px;">
+        Schedule an appointment with a Nasha Mukti center. Your appointment will be pending until approved by the center staff.
+    </p>
+
+    <form method="post" style="margin-top: 20px;">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 20px;">
+            <label for="center_id" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">
+                Select Center <span style="color: #dc3545;">*</span>
+            </label>
+            <select name="center_id" id="center_id" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                <option value="">-- Choose a Center --</option>
+                {% for center in centers %}
+                    <option value="{{ center.id }}" data-address="{{ center.address }}" data-state="{{ center.get_state_display }}" data-contact="{{ center.contact_number }}">
+                        {{ center.name }} - {{ center.get_state_display }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="center-info" style="display: none; background-color: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+            <h4 style="color: #667eea; margin-bottom: 10px;">Center Information</h4>
+            <p style="margin-bottom: 5px;"><strong>Address:</strong> <span id="center-address"></span></p>
+            <p style="margin-bottom: 0;"><strong>Contact:</strong> <span id="center-contact"></span></p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="appointment_date" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">
+                Appointment Date <span style="color: #dc3545;">*</span>
+            </label>
+            <input type="date" name="appointment_date" id="appointment_date" required 
+                   min="{{ today }}"
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="appointment_time" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">
+                Appointment Time <span style="color: #dc3545;">*</span>
+            </label>
+            <input type="time" name="appointment_time" id="appointment_time" required 
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+            <small style="color: #666; display: block; margin-top: 5px;">
+                Please select a time between 9:00 AM and 5:00 PM
+            </small>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="notes" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">
+                Additional Notes (Optional)
+            </label>
+            <textarea name="notes" id="notes" rows="4" 
+                      placeholder="Please provide any additional information or reason for the appointment..."
+                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; resize: vertical;"></textarea>
+        </div>
+
+        <div style="background-color: #e7f3ff; border-left: 4px solid #2196F3; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
+            <strong style="color: #1976D2;">ℹ️ Important:</strong>
+            <p style="color: #1565C0; margin: 5px 0 0 0;">
+                Your appointment will be in "Pending" status until approved by the center staff. You will be able to view and manage your appointments in the Information section.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 25px;">
+            <button type="submit" class="btn btn-success" style="flex: 1;">
+                Schedule Appointment
+            </button>
+            <a href="{% url 'user_dashboard' %}" class="btn" style="flex: 1; text-align: center; padding: 12px;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointment_date').setAttribute('min', today);
+    
+    // Show center information when selected
+    document.getElementById('center_id').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const centerInfo = document.getElementById('center-info');
+        
+        if (this.value) {
+            const address = selectedOption.getAttribute('data-address');
+            const state = selectedOption.getAttribute('data-state');
+            const contact = selectedOption.getAttribute('data-contact');
+            
+            document.getElementById('center-address').textContent = address + ', ' + state;
+            document.getElementById('center-contact').textContent = contact;
+            centerInfo.style.display = 'block';
+        } else {
+            centerInfo.style.display = 'none';
+        }
+    });
+</script>
+
+<style>
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+

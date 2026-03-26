@@ -1,0 +1,84 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Manage Users - CNMD{% endblock %}
+
+{% block nav_title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="flex justify-between items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 style="margin: 0;">👥 Manage Users</h1>
+            <p class="mt-2 text-muted" style="margin: 0;">
+                Manage all users in the system. Add, edit, or delete users and assign them roles and centers.
+            </p>
+        </div>
+        <a href="{% url 'add_user' %}" class="btn btn-success">
+            ➕ Add New User
+        </a>
+    </div>
+
+    {% if user_data %}
+    <div class="overflow-x-auto mt-4">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Assigned Center</th>
+                    <th>Appointments</th>
+                    <th style="text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in user_data %}
+                <tr>
+                    <td>
+                        <strong>{{ data.user.username }}</strong>
+                    </td>
+                    <td>
+                        {{ data.user.email|default:"No email" }}
+                    </td>
+                    <td>
+                        {% if data.role == 'Admin' %}
+                            <span class="badge badge-info">{{ data.role }}</span>
+                        {% elif data.role == 'Center Staff' %}
+                            <span class="badge badge-success">{{ data.role }}</span>
+                        {% else %}
+                            <span class="badge badge-warning">{{ data.role }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if data.assigned_center != "Not Assigned" %}
+                            <span style="color: var(--primary-color); font-weight: 600;">{{ data.assigned_center }}</span>
+                        {% else %}
+                            <span class="text-muted">{{ data.assigned_center }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">{{ data.total_appointments }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <div class="flex gap-2 justify-center flex-wrap">
+                            <a href="{% url 'edit_user' data.user.id %}" class="btn btn-sm">✏️ Edit</a>
+                            <a href="{% url 'delete_user' data.user.id %}" class="btn btn-sm btn-danger">🗑️ Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state mt-4">
+        <p>📭 No users found in the system.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">← Back to Dashboard</a>
+</div>
+{% endblock %}
+

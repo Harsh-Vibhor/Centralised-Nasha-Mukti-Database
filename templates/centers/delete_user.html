@@ -1,0 +1,43 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Delete User - CNMD{% endblock %}
+
+{% block nav_title %}
+Delete User
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h1 style="margin-bottom: 20px; color: #dc3545;">Delete User</h1>
+    
+    <div style="background-color: #f8d7da; border-left: 4px solid #dc3545; padding: 20px; margin-bottom: 30px; border-radius: 4px;">
+        <p style="color: #721c24; margin: 0; font-size: 16px; line-height: 1.6;">
+            <strong>Warning:</strong> You are about to delete the user <strong>{{ deleted_user.username }}</strong>. 
+            This action cannot be undone and will permanently remove all user data including appointments.
+        </p>
+    </div>
+
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 4px; margin-bottom: 30px;">
+        <h3 style="margin-top: 0; margin-bottom: 15px; color: #333;">User Details:</h3>
+        <p style="margin: 8px 0; color: #666;">
+            <strong>Username:</strong> {{ deleted_user.username }}
+        </p>
+        <p style="margin: 8px 0; color: #666;">
+            <strong>Email:</strong> {{ deleted_user.email|default:"No email" }}
+        </p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn" style="padding: 12px 24px; background-color: #dc3545; color: white;">
+                Yes, Delete User
+            </button>
+            <a href="{% url 'manage_users' %}" class="btn" style="padding: 12px 24px;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

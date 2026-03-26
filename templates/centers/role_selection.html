@@ -1,0 +1,30 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Role Selection - CNMD{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="text-align: center; margin-bottom: 30px;">Select Your Role</h1>
+    
+    <div class="card-grid">
+        <a href="{% url 'admin_login' %}" class="role-card">
+            <h2>Admin</h2>
+            <p>Administrative Access</p>
+        </a>
+
+        <a href="{% url 'staff_login' %}" class="role-card">
+            <h2>Center Staff</h2>
+            <p>Center Management</p>
+        </a>
+
+        <a href="{% url 'user_login' %}" class="role-card">
+            <h2>User</h2>
+            <p>View-Only Access</p>
+        </a>
+    </div>
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Assign Center - CNMD{% endblock %}
+
+{% block nav_title %}
+Assign Center to Staff
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <h1 style="margin-bottom: 20px;">Assign Center to Staff</h1>
+
+    <div style="background-color: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 25px;">
+        <h3 style="color: #667eea; margin-bottom: 10px;">Staff Information</h3>
+        <p style="margin-bottom: 5px;"><strong>Username:</strong> {{ staff_member.user.username }}</p>
+        <p style="margin-bottom: 5px;"><strong>Email:</strong> {{ staff_member.user.email|default:"Not provided" }}</p>
+        <p style="margin-bottom: 5px;"><strong>Role:</strong> 
+            <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;
+                {% if staff_member.role == 'ADMIN' %}background-color: #dc3545; color: white;
+                {% elif staff_member.role == 'CENTER_STAFF' %}background-color: #007bff; color: white;
+                {% else %}background-color: #28a745; color: white;{% endif %}">
+                {{ staff_member.get_role_display }}
+            </span>
+        </p>
+        <p style="margin-bottom: 0;"><strong>Current Center:</strong> 
+            {% if staff_member.center %}
+                <span style="color: #667eea;">{{ staff_member.center.name }}</span>
+            {% else %}
+                <span style="color: #999; font-style: italic;">Not Assigned</span>
+            {% endif %}
+        </p>
+    </div>
+
+    <form method="post" style="margin-top: 20px;">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 20px;">
+            <label for="center_id" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">
+                Select Center <span style="color: #dc3545;">*</span>
+            </label>
+            <select name="center_id" id="center_id" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                <option value="">-- Unassign Center --</option>
+                {% for center in centers %}
+                    <option value="{{ center.id }}" {% if staff_member.center and staff_member.center.id == center.id %}selected{% endif %}>
+                        {{ center.name }} - {{ center.get_state_display }}
+                    </option>
+                {% endfor %}
+            </select>
+            <small style="color: #666; display: block; margin-top: 5px;">
+                Select a center to assign, or choose "Unassign Center" to remove the current assignment.
+            </small>
+        </div>
+
+        {% if staff_member.role == 'CENTER_STAFF' %}
+        <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
+            <strong style="color: #856404;">⚠ Important:</strong>
+            <p style="color: #856404; margin: 5px 0 0 0;">
+                This staff member has the "Center Staff" role. They will only be able to manage beneficiaries and sessions for the assigned center.
+            </p>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 10px; margin-top: 25px;">
+            <button type="submit" class="btn btn-success" style="flex: 1;">
+                {% if staff_member.center %}Update Assignment{% else %}Assign Center{% endif %}
+            </button>
+            <a href="{% url 'manage_staff' %}" class="btn" style="flex: 1; text-align: center; padding: 12px;">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+    <div style="margin-top: 30px; padding: 15px; background-color: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 4px;">
+        <h4 style="color: #1976D2; margin-bottom: 10px;">
+            <i>ℹ️</i> Center Assignment Guidelines
+        </h4>
+        <ul style="color: #1565C0; margin-left: 20px; margin-bottom: 0;">
+            <li><strong>Admin:</strong> Can access all centers regardless of assignment. Assignment is optional for organizational purposes.</li>
+            <li><strong>Center Staff:</strong> Can ONLY access data from their assigned center. Assignment is required for them to manage beneficiaries.</li>
+            <li><strong>User:</strong> Has read-only access. Assignment is optional and mainly for informational purposes.</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+

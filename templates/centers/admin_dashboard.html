@@ -1,0 +1,252 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Admin Dashboard - CNMD{% endblock %}
+
+{% block nav_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Card -->
+<div class="card">
+    <h1 class="text-center">Welcome, Admin</h1>
+    <p class="text-center mt-3" style="font-size: 1.125rem; color: var(--text-secondary);">
+        Welcome, <strong style="color: var(--primary-color);">{{ user.username }}</strong>! You have full access to manage all centers, staff, and users.
+    </p>
+</div>
+
+<!-- Statistics Overview -->
+<div class="card-grid">
+    <div class="stat-card card-hover" style="background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);">
+        <h3>{{ total_centers }}</h3>
+        <p>Total Centers</p>
+    </div>
+    <div class="stat-card card-hover" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <h3>{{ total_users }}</h3>
+        <p>Total Users</p>
+    </div>
+    <div class="stat-card card-hover" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+        <h3>{{ total_staff }}</h3>
+        <p>Total Staff</p>
+    </div>
+    <div class="stat-card card-hover" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);">
+        <h3>{{ total_appointments }}</h3>
+        <p>Total Appointments</p>
+    </div>
+</div>
+
+<!-- Appointment Status Overview -->
+<div class="card">
+    <h2>📅 Appointment Status Overview</h2>
+    <div class="card-grid mt-4">
+        <div class="text-center" style="padding: var(--spacing-xl); background: #fef3c7; border-radius: var(--radius-lg); border: 2px solid #f59e0b;">
+            <h3 style="color: #92400e; font-size: 2.5rem; margin-bottom: var(--spacing-xs);">{{ pending_appointments }}</h3>
+            <p style="color: #92400e; margin: 0; font-weight: 600; font-size: 1.125rem;">⏳ Pending</p>
+        </div>
+        <div class="text-center" style="padding: var(--spacing-xl); background: #dbeafe; border-radius: var(--radius-lg); border: 2px solid #3b82f6;">
+            <h3 style="color: #1e40af; font-size: 2.5rem; margin-bottom: var(--spacing-xs);">{{ approved_appointments }}</h3>
+            <p style="color: #1e40af; margin: 0; font-weight: 600; font-size: 1.125rem;">✅ Approved</p>
+        </div>
+        <div class="text-center" style="padding: var(--spacing-xl); background: #d1fae5; border-radius: var(--radius-lg); border: 2px solid #10b981;">
+            <h3 style="color: #065f46; font-size: 2.5rem; margin-bottom: var(--spacing-xs);">{{ completed_appointments }}</h3>
+            <p style="color: #065f46; margin: 0; font-weight: 600; font-size: 1.125rem;">🎉 Completed</p>
+        </div>
+        <div class="text-center" style="padding: var(--spacing-xl); background: #fee2e2; border-radius: var(--radius-lg); border: 2px solid #e74c3c;">
+            <h3 style="color: #991b1b; font-size: 2.5rem; margin-bottom: var(--spacing-xs);">{{ cancelled_appointments }}</h3>
+            <p style="color: #991b1b; margin: 0; font-weight: 600; font-size: 1.125rem;">❌ Cancelled</p>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics Charts -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 25px; margin-bottom: 25px;">
+    <!-- Pie Chart: Appointment Status Distribution -->
+    <div class="card">
+        <h2 style="margin-bottom: 20px;">📊 Appointment Status Distribution</h2>
+        <div style="position: relative; height: 350px;">
+            <canvas id="statusPieChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Bar Chart: Appointments per Center -->
+    <div class="card">
+        <h2 style="margin-bottom: 20px;">📈 Appointments per Center</h2>
+        <div style="position: relative; height: 350px;">
+            <canvas id="centerBarChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Management Actions -->
+<div class="card-grid">
+    <!-- Centers Management -->
+    <div class="card card-hover" style="border-left: 4px solid var(--primary-color);">
+        <h2 style="color: var(--primary-color);">🏥 Centers Management</h2>
+        <p class="mt-2 mb-4">
+            Manage all Nasha Mukti centers across India. Add new centers, update information, and monitor capacity.
+        </p>
+        <div class="flex gap-2 flex-wrap">
+            <a href="{% url 'centers_list' %}" class="btn" style="flex: 1; min-width: 140px;">View All Centers</a>
+            <a href="{% url 'add_center' %}" class="btn btn-success" style="flex: 1; min-width: 140px;">Add New Center</a>
+        </div>
+    </div>
+
+    <!-- User Management -->
+    <div class="card card-hover" style="border-left: 4px solid var(--secondary-color);">
+        <h2 style="color: var(--secondary-color);">👥 User Management</h2>
+        <p class="mt-2 mb-4">
+            Manage all users and their appointments. Create new users, assign roles, and track activity.
+        </p>
+        <div class="flex gap-2 flex-wrap">
+            <a href="{% url 'manage_users' %}" class="btn" style="flex: 1; min-width: 140px;">View All Users</a>
+            <a href="{% url 'add_user' %}" class="btn btn-success" style="flex: 1; min-width: 140px;">Add New User</a>
+        </div>
+    </div>
+
+    <!-- Staff Management -->
+    <div class="card card-hover" style="border-left: 4px solid var(--accent-color);">
+        <h2 style="color: var(--accent-color);">👨‍💼 Staff Management</h2>
+        <p class="mt-2 mb-4">
+            Manage staff members and assign them to centers. Control access and monitor staff activity.
+        </p>
+        <div class="flex gap-2 flex-wrap">
+            <a href="{% url 'manage_staff' %}" class="btn btn-accent" style="flex: 1; min-width: 140px;">Manage Staff</a>
+        </div>
+    </div>
+
+    <!-- Appointments -->
+    <div class="card card-hover" style="border-left: 4px solid var(--info-color);">
+        <h2 style="color: var(--info-color);">📋 Appointments</h2>
+        <p class="mt-2 mb-4">
+            View and manage all user appointments. Approve, complete, or cancel appointments as needed.
+        </p>
+        <div class="flex gap-2 flex-wrap">
+            <a href="{% url 'appointments_list' %}" class="btn" style="background: var(--info-color); flex: 1; min-width: 140px;">View Appointments</a>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+// Color palette for charts
+const chartColors = {
+    pending: '#f1c40f',
+    approved: '#3498db',
+    completed: '#2ecc71',
+    cancelled: '#e74c3c'
+};
+
+// Pie Chart: Appointment Status Distribution
+const statusPieCtx = document.getElementById('statusPieChart').getContext('2d');
+const statusPieChart = new Chart(statusPieCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Pending', 'Approved', 'Completed', 'Cancelled'],
+        datasets: [{
+            data: [
+                {{ pending_appointments }},
+                {{ approved_appointments }},
+                {{ completed_appointments }},
+                {{ cancelled_appointments }}
+            ],
+            backgroundColor: [
+                chartColors.pending,
+                chartColors.approved,
+                chartColors.completed,
+                chartColors.cancelled
+            ],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 15,
+                    font: {
+                        size: 12,
+                        family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+                    }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const label = context.label || '';
+                        const value = context.parsed || 0;
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                        return label + ': ' + value + ' (' + percentage + '%)';
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Bar Chart: Appointments per Center
+const centerBarCtx = document.getElementById('centerBarChart').getContext('2d');
+const centerBarChart = new Chart(centerBarCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ center_names_json|safe }},
+        datasets: [{
+            label: 'Number of Appointments',
+            data: {{ center_counts_json|safe }},
+            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+            borderColor: 'rgba(102, 126, 234, 1)',
+            borderWidth: 2,
+            borderRadius: 6,
+            hoverBackgroundColor: 'rgba(102, 126, 234, 1)'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return 'Appointments: ' + context.parsed.y;
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1,
+                    font: {
+                        size: 11,
+                        family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+                    }
+                },
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                }
+            },
+            x: {
+                ticks: {
+                    font: {
+                        size: 11,
+                        family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+                    }
+                },
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
+

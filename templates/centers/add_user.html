@@ -1,0 +1,113 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Add User - CNMD{% endblock %}
+
+{% block nav_title %}Add New User{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>➕ Add New User</h1>
+    <p class="mt-2 text-muted">
+        Create a new user account and assign them a role and center.
+    </p>
+
+    <form method="POST" style="max-width: 700px; margin-top: var(--spacing-xl);">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="username">
+                Username <span style="color: var(--danger-color);">*</span>
+            </label>
+            <input type="text" id="username" name="username" required
+                   placeholder="Enter username (e.g., john_doe)">
+        </div>
+
+        <div class="form-group">
+            <label for="email">
+                Email Address
+            </label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter email address (optional)">
+            <small>Optional - Used for notifications and password recovery</small>
+        </div>
+
+        <div class="form-group">
+            <label for="password">
+                Password <span style="color: var(--danger-color);">*</span>
+            </label>
+            <input type="password" id="password" name="password" required
+                   placeholder="Enter a secure password">
+            <small>Minimum 8 characters recommended</small>
+        </div>
+
+        <div class="form-group">
+            <label for="role">
+                Role <span style="color: var(--danger-color);">*</span>
+            </label>
+            <select id="role" name="role" required>
+                <option value="">-- Select Role --</option>
+                <option value="ADMIN">👨‍💼 Admin - Full system access</option>
+                <option value="CENTER_STAFF">👨‍⚕️ Center Staff - Manage assigned center</option>
+                <option value="USER">👤 User - View-only access</option>
+            </select>
+            <small>Choose the appropriate role based on user responsibilities</small>
+        </div>
+
+        <div class="form-group">
+            <label for="center_id">
+                Assigned Center (Optional)
+            </label>
+            <select id="center_id" name="center_id">
+                <option value="">-- No Center Assigned --</option>
+                {% for center in centers %}
+                <option value="{{ center.id }}">{{ center.name }} - {{ center.get_state_display }}</option>
+                {% endfor %}
+            </select>
+            <small>Required for Center Staff role. Users and Admins can be assigned later.</small>
+        </div>
+
+        <div class="flex gap-3 flex-wrap mt-5">
+            <button type="submit" class="btn btn-success btn-lg">
+                ✅ Create User
+            </button>
+            <a href="{% url 'manage_users' %}" class="btn btn-secondary btn-lg">
+                ❌ Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="card mt-4" style="background: var(--primary-light); border-left: 4px solid var(--primary-color);">
+    <h3 style="color: var(--primary-color);">ℹ️ Role Permissions</h3>
+    <div class="mt-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg);">
+        <div>
+            <h4 style="color: var(--text-primary); margin-bottom: var(--spacing-xs);">Admin</h4>
+            <ul style="color: var(--text-secondary); margin-left: var(--spacing-lg); line-height: 1.8;">
+                <li>Full system access</li>
+                <li>Manage all centers</li>
+                <li>Manage all users and staff</li>
+                <li>View all appointments</li>
+            </ul>
+        </div>
+        <div>
+            <h4 style="color: var(--text-primary); margin-bottom: var(--spacing-xs);">Center Staff</h4>
+            <ul style="color: var(--text-secondary); margin-left: var(--spacing-lg); line-height: 1.8;">
+                <li>Manage assigned center</li>
+                <li>View users at their center</li>
+                <li>Manage appointments</li>
+                <li>Read-only for other centers</li>
+            </ul>
+        </div>
+        <div>
+            <h4 style="color: var(--text-primary); margin-bottom: var(--spacing-xs);">User</h4>
+            <ul style="color: var(--text-secondary); margin-left: var(--spacing-lg); line-height: 1.8;">
+                <li>View all centers</li>
+                <li>Schedule appointments</li>
+                <li>View own profile</li>
+                <li>Read-only access</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

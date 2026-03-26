@@ -1,0 +1,68 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Cancel Appointment - CNMD{% endblock %}
+
+{% block nav_title %}
+Cancel Appointment
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h1 style="margin-bottom: 20px; color: #dc3545;">Cancel Appointment</h1>
+
+    <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 25px; border-radius: 4px;">
+        <strong style="color: #856404;">⚠ Warning:</strong>
+        <p style="color: #856404; margin: 5px 0 0 0;">
+            Are you sure you want to cancel this appointment? This action cannot be undone.
+        </p>
+    </div>
+
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #667eea; margin-bottom: 15px;">Appointment Details</h3>
+        
+        <p style="margin-bottom: 10px;">
+            <strong>Center:</strong> {{ appointment.center.name }}
+        </p>
+        <p style="margin-bottom: 10px;">
+            <strong>Location:</strong> {{ appointment.center.address }}, {{ appointment.center.get_state_display }}
+        </p>
+        <p style="margin-bottom: 10px;">
+            <strong>Date & Time:</strong> {{ appointment.appointment_date|date:"F d, Y" }} at {{ appointment.appointment_date|time:"g:i A" }}
+        </p>
+        <p style="margin-bottom: 10px;">
+            <strong>Status:</strong> 
+            <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;
+                {% if appointment.status == 'PENDING' %}background-color: #ffc107; color: #856404;
+                {% elif appointment.status == 'APPROVED' %}background-color: #28a745; color: white;
+                {% endif %}">
+                {{ appointment.get_status_display }}
+            </span>
+        </p>
+        {% if appointment.notes %}
+            <p style="margin-bottom: 0;">
+                <strong>Notes:</strong> {{ appointment.notes }}
+            </p>
+        {% endif %}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn" style="flex: 1; background-color: #dc3545; color: white;">
+                Yes, Cancel Appointment
+            </button>
+            <a href="{% url 'user_information' %}" class="btn" style="flex: 1; text-align: center; padding: 12px;">
+                No, Go Back
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+

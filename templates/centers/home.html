@@ -1,0 +1,590 @@
+{% extends 'centers/base.html' %}
+
+{% block title %}Home - CNMD{% endblock %}
+
+{% block content %}
+<!-- Toast Notification for Logout Success -->
+{% if messages %}
+    {% for message in messages %}
+    <div id="toast-{{ forloop.counter }}" class="toast toast-{{ message.tags }}">
+        <div class="toast-icon">
+            {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% elif message.tags == 'warning' %}⚠{% else %}ℹ{% endif %}
+        </div>
+        <div class="toast-message">{{ message }}</div>
+        <button class="toast-close" onclick="closeToast('toast-{{ forloop.counter }}')">&times;</button>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Hero Section -->
+<div class="card" style="background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); color: white; border: none;">
+    <h1 class="text-center" style="color: white; font-size: 2.5rem;">Welcome to the Centralised Nasha Mukti Database</h1>
+    <p class="text-center mt-4" style="font-size: 1.25rem; opacity: 0.95; color: white;">
+        A centralized platform for managing Nasha Mukti (De-addiction) centers, staff, and appointments across India.
+    </p>
+
+    {% if user.is_authenticated %}
+        <div class="mt-5" style="background: rgba(255, 255, 255, 0.15); padding: var(--spacing-xl); border-radius: var(--radius-lg); backdrop-filter: blur(10px);">
+            <h2 class="text-center" style="margin-bottom: var(--spacing-md); color: white;">Welcome back, {{ user.username }}! 👋</h2>
+            <p class="text-center" style="color: rgba(255, 255, 255, 0.9); font-size: 1.125rem;">
+                <strong>Role:</strong> {{ user_role }}
+            </p>
+            {% if dashboard_url_name %}
+                <div class="text-center mt-4">
+                    <a href="{% url dashboard_url_name %}" class="btn btn-lg" style="background: white; color: var(--primary-color);">
+                        📊 Go to Dashboard
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="text-center mt-5">
+            <p style="color: rgba(255, 255, 255, 0.9); margin-bottom: var(--spacing-lg); font-size: 1.125rem;">
+                Please log in to access your dashboard and manage your account.
+            </p>
+            <button onclick="openRoleModal()" class="btn btn-lg" style="background: white; color: var(--primary-color); cursor: pointer;">
+                🔐 Get Started
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Role Selection Modal -->
+<div id="roleModal" class="modal-overlay" onclick="closeRoleModal()">
+    <div class="modal-container" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h2 style="margin: 0; color: var(--text-primary);">Select Your Role</h2>
+            <button onclick="closeRoleModal()" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="text-center text-muted mb-4" style="font-size: 1rem;">
+                Choose your role to access the appropriate login page
+            </p>
+
+            <div class="role-grid">
+                <!-- Admin Login -->
+                <a href="{% url 'admin_login' %}" class="role-card role-card-admin">
+                    <div class="role-icon">👨‍💼</div>
+                    <h3 class="role-title">Admin Login</h3>
+                    <p class="role-description">
+                        Manage centers, staff, users, and view comprehensive reports
+                    </p>
+                    <div class="role-badge" style="background: var(--primary-light); color: var(--primary-color);">
+                        Full Access
+                    </div>
+                </a>
+
+                <!-- Staff Login -->
+                <a href="{% url 'staff_login' %}" class="role-card role-card-staff">
+                    <div class="role-icon">👨‍⚕️</div>
+                    <h3 class="role-title">Staff Login</h3>
+                    <p class="role-description">
+                        Handle appointments and manage users at your assigned center
+                    </p>
+                    <div class="role-badge" style="background: #d1fae5; color: var(--secondary-color);">
+                        Center Access
+                    </div>
+                </a>
+
+                <!-- User Login -->
+                <a href="{% url 'user_login' %}" class="role-card role-card-user">
+                    <div class="role-icon">👤</div>
+                    <h3 class="role-title">User Login</h3>
+                    <p class="role-description">
+                        Book appointments, view centers, and track your progress
+                    </p>
+                    <div class="role-badge" style="background: #f3e8ff; color: var(--accent-color);">
+                        View Only
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- About This System -->
+<div class="card">
+    <h2 class="text-center mb-4">🎯 About This System</h2>
+    <p class="text-center text-muted mb-5" style="font-size: 1.125rem;">
+        Our platform provides role-based access to manage de-addiction centers efficiently.
+    </p>
+
+    <div class="card-grid">
+        <!-- Admin Role -->
+        <div class="card card-hover" style="border-left: 4px solid var(--primary-color); background: var(--bg-secondary);">
+            <div class="text-center mb-3" style="font-size: 3rem;">👨‍💼</div>
+            <h3 class="text-center" style="color: var(--primary-color);">Admin</h3>
+            <p class="text-center mt-3">
+                Full system access to manage centers, staff, users, and view comprehensive analytics across all locations.
+            </p>
+            <ul class="mt-3" style="color: var(--text-secondary); line-height: 2;">
+                <li>Manage all centers</li>
+                <li>Assign staff to centers</li>
+                <li>User management</li>
+                <li>System-wide analytics</li>
+            </ul>
+        </div>
+
+        <!-- Center Staff Role -->
+        <div class="card card-hover" style="border-left: 4px solid var(--secondary-color); background: var(--bg-secondary);">
+            <div class="text-center mb-3" style="font-size: 3rem;">👨‍⚕️</div>
+            <h3 class="text-center" style="color: var(--secondary-color);">Center Staff</h3>
+            <p class="text-center mt-3">
+                Manage your assigned center, handle appointments, and view user information for your location.
+            </p>
+            <ul class="mt-3" style="color: var(--text-secondary); line-height: 2;">
+                <li>View assigned center</li>
+                <li>Manage appointments</li>
+                <li>View user records</li>
+                <li>Center-specific access</li>
+            </ul>
+        </div>
+
+        <!-- User Role -->
+        <div class="card card-hover" style="border-left: 4px solid var(--accent-color); background: var(--bg-secondary);">
+            <div class="text-center mb-3" style="font-size: 3rem;">👤</div>
+            <h3 class="text-center" style="color: var(--accent-color);">User</h3>
+            <p class="text-center mt-3">
+                View centers, schedule appointments, and access information with read-only permissions.
+            </p>
+            <ul class="mt-3" style="color: var(--text-secondary); line-height: 2;">
+                <li>Browse all centers</li>
+                <li>Schedule appointments</li>
+                <li>View profile</li>
+                <li>Read-only access</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Features Highlight -->
+<div class="card" style="background: var(--bg-secondary); border: 2px solid var(--border-color);">
+    <h2 class="text-center mb-4">✨ Key Features</h2>
+    <div class="card-grid">
+        <div class="text-center">
+            <div style="font-size: 2.5rem; margin-bottom: var(--spacing-md);">🏥</div>
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--spacing-sm);">Center Management</h3>
+            <p class="text-muted">Comprehensive database of de-addiction centers across India</p>
+        </div>
+        <div class="text-center">
+            <div style="font-size: 2.5rem; margin-bottom: var(--spacing-md);">📅</div>
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--spacing-sm);">Appointment System</h3>
+            <p class="text-muted">Easy scheduling and management of appointments</p>
+        </div>
+        <div class="text-center">
+            <div style="font-size: 2.5rem; margin-bottom: var(--spacing-md);">👥</div>
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--spacing-sm);">User Management</h3>
+            <p class="text-muted">Role-based access control for secure operations</p>
+        </div>
+        <div class="text-center">
+            <div style="font-size: 2.5rem; margin-bottom: var(--spacing-md);">📊</div>
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--spacing-sm);">Analytics Dashboard</h3>
+            <p class="text-muted">Real-time insights and comprehensive reporting</p>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== TOAST NOTIFICATIONS ===== */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    min-width: 300px;
+    max-width: 400px;
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    z-index: 10000;
+    animation: slideInRight 0.4s ease-out, fadeOut 0.3s ease-in 4.7s forwards;
+    border-left: 4px solid;
+}
+
+.toast-success {
+    border-color: var(--secondary-color);
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+}
+
+.toast-error {
+    border-color: var(--danger-color);
+    background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+}
+
+.toast-warning {
+    border-color: var(--warning-color);
+    background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+}
+
+.toast-info {
+    border-color: var(--info-color);
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+}
+
+.toast-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.toast-success .toast-icon {
+    background: var(--secondary-color);
+    color: white;
+}
+
+.toast-error .toast-icon {
+    background: var(--danger-color);
+    color: white;
+}
+
+.toast-warning .toast-icon {
+    background: var(--warning-color);
+    color: white;
+}
+
+.toast-info .toast-icon {
+    background: var(--info-color);
+    color: white;
+}
+
+.toast-message {
+    flex: 1;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.toast-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.toast-close:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+}
+
+/* Responsive Toast */
+@media (max-width: 480px) {
+    .toast {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        min-width: auto;
+        max-width: none;
+    }
+}
+
+/* ===== MODAL STYLES ===== */
+/* Modal Overlay */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    animation: fadeIn 0.3s ease-in-out;
+    overflow-y: auto;
+    padding: var(--spacing-lg);
+}
+
+.modal-overlay.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Modal Container */
+.modal-container {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    max-width: 900px;
+    width: 100%;
+    animation: slideUp 0.3s ease-out;
+    margin: auto;
+}
+
+/* Modal Header */
+.modal-header {
+    padding: var(--spacing-xl);
+    border-bottom: 2px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    transform: rotate(90deg);
+}
+
+/* Modal Body */
+.modal-body {
+    padding: var(--spacing-xl);
+}
+
+/* Role Grid */
+.role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+}
+
+/* Role Card */
+.role-card {
+    background: var(--bg-secondary);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.role-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.role-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--primary-color);
+}
+
+.role-card:hover::before {
+    transform: scaleX(1);
+}
+
+.role-card-admin:hover {
+    border-color: var(--primary-color);
+    background: var(--primary-light);
+}
+
+.role-card-staff:hover {
+    border-color: var(--secondary-color);
+    background: #d1fae5;
+}
+
+.role-card-user:hover {
+    border-color: var(--accent-color);
+    background: #f3e8ff;
+}
+
+/* Role Icon */
+.role-icon {
+    font-size: 4rem;
+    margin-bottom: var(--spacing-md);
+    filter: grayscale(0.3);
+    transition: all 0.3s ease;
+}
+
+.role-card:hover .role-icon {
+    filter: grayscale(0);
+    transform: scale(1.1);
+}
+
+/* Role Title */
+.role-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-primary);
+}
+
+/* Role Description */
+.role-description {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: var(--spacing-md);
+    flex-grow: 1;
+}
+
+/* Role Badge */
+.role-badge {
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-top: auto;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .modal-container {
+        margin: var(--spacing-md);
+        max-width: 100%;
+    }
+
+    .role-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-header {
+        padding: var(--spacing-lg);
+    }
+
+    .modal-body {
+        padding: var(--spacing-lg);
+    }
+}
+
+@media (max-width: 480px) {
+    .role-icon {
+        font-size: 3rem;
+    }
+
+    .role-title {
+        font-size: 1.25rem;
+    }
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+// ===== TOAST FUNCTIONS =====
+function closeToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+        toast.style.animation = 'fadeOut 0.3s ease-in forwards';
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }
+}
+
+// Auto-hide toasts after 5 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    const toasts = document.querySelectorAll('.toast');
+    toasts.forEach((toast, index) => {
+        setTimeout(() => {
+            closeToast(toast.id);
+        }, 5000);
+    });
+});
+
+// ===== MODAL FUNCTIONS =====
+function openRoleModal() {
+    const modal = document.getElementById('roleModal');
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeRoleModal() {
+    const modal = document.getElementById('roleModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = 'auto';
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeRoleModal();
+    }
+});
+</script>
+{% endblock %}
